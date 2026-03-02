@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "GLPI API V2 - Doğru Endpoint'ler",
+    "description": "GLPI 11 REST API V2 - OAuth2 Password Grant\n\nÖnemli: Token aldıktan sonra diğer istekleri gönderin.\nToken süresi: 1 saat",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "client_id", "value": "bec45f523afa39ba374a50275ec4b49a39418e084ccb58be3481b87e6ce4b200" },
+    { "key": "client_secret", "value": "067c403d1c88b9547ca57f3ff04a1068cd607379c039f9ffbb5aae8c71e4b812" },
+    { "key": "username", "value": "glpi" },
+    { "key": "password", "value": "glpi" },
+    { "key": "access_token", "value": "" },
+    { "key": "api_version", "value": "v2.2" }
+  ],
+  "item": [
+    {
+      "name": "1. Get OAuth Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.access_token) {",
+              "    pm.collectionVariables.set('access_token', json.access_token);",
+              "    console.log('✅ Token alındı!');",
+              "} else {",
+              "    console.log('❌ Token alınamadı:', JSON.stringify(json));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grant_type\": \"password\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\",\n  \"scope\": \"api\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": "{{base_url}}/api.php/token"
+      }
+    },
+    {
+      "name": "2. Create Ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Ticket\",\n  \"content\": \"API V2 ile oluşturuldu\",\n  \"type\": 1,\n  \"urgency\": 3,\n  \"impact\": 3,\n  \"priority\": 3,\n  \"entities_id\": 0\n}"
+        },
+        "url": "{{base_url}}/api.php/{{api_version}}/Assistance/Ticket"
+      }
+    },
+    {
+      "name": "3. List Tickets",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/api.php/{{api_version}}/Assistance/Ticket"
+      }
+    },
+    {
+      "name": "4. Get Ticket by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/api.php/{{api_version}}/Assistance/Ticket/1"
+      }
+    },
+    {
+      "name": "5. Update Ticket",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Güncellenmiş Ticket\",\n  \"content\": \"API V2 ile güncellendi\"\n}"
+        },
+        "url": "{{base_url}}/api.php/{{api_version}}/Assistance/Ticket/1"
+      }
+    },
+    {
+      "name": "6. Delete Ticket",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/api.php/{{api_version}}/Assistance/Ticket/1"
+      }
+    },
+    {
+      "name": "7. Get Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/api.php/{{api_version}}/status"
+      }
+    },
+    {
+      "name": "8. List Assets (Computer)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/api.php/{{api_version}}/Assets/Computer"
+      }
+    }
+  ]
+}

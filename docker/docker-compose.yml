@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  mariadb:
+    image: mariadb:10.11
+    container_name: glpi-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpassword
+      MARIADB_DATABASE: glpidb
+      MARIADB_USER: glpiuser
+      MARIADB_PASSWORD: glpipassword
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - glpi-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  glpi:
+    image: diouxx/glpi
+    container_name: glpi-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      TIMEZONE: Europe/Istanbul
+    volumes:
+      - glpi_data:/var/www/html/glpi
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - glpi-net
+
+volumes:
+  mariadb_data:
+  glpi_data:
+
+networks:
+  glpi-net:
+    driver: bridge
